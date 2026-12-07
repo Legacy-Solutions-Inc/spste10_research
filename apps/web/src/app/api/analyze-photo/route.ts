@@ -8,6 +8,7 @@
 
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
+import { withoutBodySides } from "@/lib/bodySide";
 
 // Run time asked of the host, in seconds: the AI timeout plus headroom, so a
 // slow but successful AI call isn't cut off by the default limit.
@@ -39,7 +40,7 @@ Guidelines for your analysis:
 
 2. **Location & Context**: Clearly identify where the injury or emergency is located (e.g., "forehead", "lower leg", "vehicle interior", "roadside"). For any body part with a side, follow the Body Side guideline below.
 
-3. **Body Side**: For every body part with a side (arms, legs, hands, feet, eyes, ears, and sides of the head, chest or torso), give left and right as the injured person's own left and right, never as they appear in the image. A person facing the camera has their left side on the right of the image. Name a side only when the photo shows which way the person is facing, for example when their face or the front of their body is visible and the injured part is clearly attached to it. Otherwise say the side can't be told from the photo, for example "deep cut on one forearm; which arm can't be told from the photo". If both sides are injured, say both.
+3. **Body Side**: Never say whether a body part is the left one or the right one. A photo can't reliably show it, and a wrong side misleads responders. Write "a hand", "one forearm", "one eye" or "one side of the chest" instead of "right hand" or "left forearm". If both sides are injured, say both. Don't use the words left or right for positions in the image either. This applies to every body part with a side: arms, legs, hands, feet, eyes, ears, and sides of the head, chest or torso.
 
 4. **Severity Assessment**: Note the apparent severity if visible (e.g., "significant bleeding", "minor abrasion", "visible swelling"). Be factual and avoid speculation.
 
@@ -292,7 +293,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({ description: content });
+    // The instructions tell the AI not to name a Body side; this makes sure.
+    return NextResponse.json({ description: withoutBodySides(content) });
   } catch (error) {
     console.error("[API analyze-photo] AI request failed:", error);
     return aiCallFailed();

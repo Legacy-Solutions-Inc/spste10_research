@@ -233,6 +233,12 @@ Agreed in a grilling session after tickets 01–04. The terms Body side, Citizen
 8. **No database or mobile change.** The dashboard already loads every column of a Report, including the note.
 9. **Branch and release:** everything goes on `fix/photo-analysis-auth` and ships in the same pull request and release as tickets 01–04.
 
+**Update (2026-12-07): the photo description never names a side**
+- On real photos of a hand alone, the AI still wrote "right hand", and got one of two wrong. The owner decided the photo description never says left or right for a body part. This replaces decisions 2 and 3.
+- The AI instructions now say never to name a side. The endpoint also removes "left" and "right" from in front of body parts before it returns the description (`withoutBodySides`), so the rule holds even when the AI ignores it.
+- The Citizen note is now the only way a responder learns the side (decision 5).
+- In the photo check below, photos b and c now expect no side named, like the others.
+
 **Testing**
 - **Dashboard:** Vitest tests on plain functions in the web test suite: reading the Citizen note into chips and typed text, and choosing the one-line row summary. No component-rendering tools are added.
 - **AI instructions:** the existing endpoint contract tests must stay green. They don't judge description quality.
