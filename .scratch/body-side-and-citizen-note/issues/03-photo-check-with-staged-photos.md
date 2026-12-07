@@ -33,6 +33,8 @@ _Filled in by the check._
 
 Not run yet: deferred by the owner on 2026-11-25, with no photos staged. Ticket 02's body-side rule is untested on real photos, including whether the AI gets the left/right flip right when the person faces the camera (photos b and c). No usage rows were created and nothing was sent to the AI.
 
+Update 2026-12-07: the owner decided the photo description never names a side (see the spec's update of that date). If this check is run, photos b and c now expect no side named, the same as a, d and e.
+
 ## Implementation prompt
 
 Framework: RISEN (Role, Instructions, Steps, End goal, Narrowing). Paste everything inside the block into a fresh session.

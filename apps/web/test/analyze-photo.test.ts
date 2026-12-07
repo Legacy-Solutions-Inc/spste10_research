@@ -16,7 +16,7 @@ const QUOTA_CHECK_URL = `${SUPABASE_URL}/rest/v1/rpc/claim_photo_analysis`;
 
 const CITIZEN_AUTHORIZATION = "Bearer citizen-access-token";
 
-const AI_DESCRIPTION = "A deep cut above the left eyebrow.";
+const AI_DESCRIPTION = "A deep cut above one eyebrow.";
 
 // The first bytes of a JPEG (FF D8 FF E0), base64-encoded.
 const TINY_JPEG_BASE64 = "/9j/4AAQSkZJRgABAQ==";
@@ -331,6 +331,21 @@ describe("POST /api/analyze-photo", () => {
       expect(reached.aiImageUrls).toEqual([`data:${mimeType};base64,${image}`]);
     }
   );
+
+  it("returns the description without the Body side the AI named", async () => {
+    stubServices({
+      ai: () => aiAnswer("The image shows a right hand with a deep cut."),
+    });
+
+    const response = await analyzePhoto({
+      json: { image: TINY_JPEG_BASE64 },
+    });
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      description: "The image shows a hand with a deep cut.",
+    });
+  });
 
   it.each([
     ["data:image/jpeg;base64,"],
